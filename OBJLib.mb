@@ -764,8 +764,8 @@ OBJDirection = -1
 							fCurDirection 	= MATHGetDirection(fStartX, fStartY, fEndX, fEndY)
 						End If
 
-						Print nSegm & " " & nNode & ", Direction: " & FormatNumber$(Round(fCurDirection, 0.01)) & ", Length: " & FormatNumber$(Round(fCurLength, 0.01)) & " Weight: " & FormatNumber$(Round(fCurLength / (fLength + fCurLength), 0.01))
-						Print "   Total " & ", Direction: " & FormatNumber$(Round(fDirection, 0.01)) & ", Length: " & FormatNumber$(Round(fLength, 0.01)) & " Weight: " & FormatNumber$(Round(fLength / (fLength + fCurLength), 0.01))
+						Call DEBUGPrint(nSegm & " " & nNode & ", Direction: " & FormatNumber$(Round(fCurDirection, 0.01)) & ", Length: " & FormatNumber$(Round(fCurLength, 0.01)) & " Weight: " & FormatNumber$(Round(fCurLength / (fLength + fCurLength), 0.01)))
+						Call DEBUGPrint("   Total " & ", Direction: " & FormatNumber$(Round(fDirection, 0.01)) & ", Length: " & FormatNumber$(Round(fLength, 0.01)) & " Weight: " & FormatNumber$(Round(fLength / (fLength + fCurLength), 0.01)))
 						fDirection	= (fCurDirection * (fCurLength / (fLength + fCurLength))) + (fDirection * (fLength / (fLength + fCurLength)))
 					End If
 
@@ -932,10 +932,10 @@ OBJDirectionWtAvg = -1
 							fCurDirection 	= MATHGetDirection(fStartX, fStartY, fEndX, fEndY)
 						End If
 
-						Print nSegm & " " & nNode & ", Direction: " & FormatNumber$(Round(fCurDirection, 0.01))
+						Call DEBUGPrint( nSegm & " " & nNode & ", Direction: " & FormatNumber$(Round(fCurDirection, 0.01))
 								& ", Length: " & FormatNumber$(Round(fCurLength, 0.01))
-								& " Weight: " & FormatNumber$(Round(fCurLength / (fLength + fCurLength), 0.01))
-						Print "   Total " & ", Direction: " & FormatNumber$(Round(fDirection, 0.01)) & ", Length: " & FormatNumber$(Round(fLength, 0.01)) & " Weight: " & FormatNumber$(Round(fLength / (fLength + fCurLength), 0.01))
+								& " Weight: " & FormatNumber$(Round(fCurLength / (fLength + fCurLength), 0.01)))
+						Call DEBUGPrint("   Total " & ", Direction: " & FormatNumber$(Round(fDirection, 0.01)) & ", Length: " & FormatNumber$(Round(fLength, 0.01)) & " Weight: " & FormatNumber$(Round(fLength / (fLength + fCurLength), 0.01)))
 						fDirection	= (fCurDirection * (fCurLength / (fLength + fCurLength))) + (fDirection * (fLength / (fLength + fCurLength)))
 					End If
 
