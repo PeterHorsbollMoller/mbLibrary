@@ -18,6 +18,8 @@ Include "ERRORLib.def"
 
 Include "MATHLib.def"
 
+
+
 '**********************************************************************************************''
 'Created by Peter Horsbøll Møller, Precisely
 'Parameters:
@@ -36,7 +38,7 @@ OnError GoTo ErrorOccured
 
 MATHGetDirection = 0
 
-	Call DEBUGPrint(" Check Coordinates: (" & Format$(fStartX, ",#.##") & " | " & Format$(fStartY, ",#.##") & ") -> (" & Format$(fEndX, ",#.##") & " | " & Format$(fEndY, ",#.##") & ")"
+	Call DEBUGPrint(" Check Coordinates: (" & Format$(fStartX, ",#.##") & " | " & Format$(fStartY, ",#.##") & ") -> (" & Format$(fEndX, ",#.##") & " | " & Format$(fEndY, ",#.##") & ")")
 
 	'//Checking for vertical dirction
 	If (fEndX - fStartX) = 0 Then
@@ -83,7 +85,7 @@ MATHGetDirection = 0
 '-------------------------
 ErrorOccured:
 	Call ERRCreate(Err(), Error$(), "MATHGetDirection")
-	Call ERRShow()
+	Call ERRPrint()
 
 End Function
 
@@ -144,20 +146,41 @@ MATHGetBearing = 0
 	'double brng = Math.toDegrees((Math.atan2(y, x)));
 	'brng = (360 - ((brng + 360) % 360));
 
-	fLongDiff	= (fEndLong - fStartLong)
-	fY		= Sin(fLongDiff) * Cos(fEndLat)
-	fX		= Cos(fStartLat) * Sin(fEndLat) - Sin(fStartLat) * Cos(fEndLat) * Cos(fLongDiff)
+'	fLongDiff	= (fEndLong - fStartLong)
+'	fY		= Sin(fLongDiff) * Cos(fEndLat)
+'	fX		= Cos(fStartLat) * Sin(fEndLat) - Sin(fStartLat) * Cos(fEndLat) * Cos(fLongDiff)
 
-	fBearing	= Atn(fY / fX) * RAD_2_DEG	'57.29577951
+'	fBearing	= Atn(fY / fX) * RAD_2_DEG	'57.29577951
+
+	' --- Convert degrees to radians for trig ---
+	Dim fLat1 As Float, fLat2 As Float, fLongDelta As Float
+	fLat1 = fStartLat * MATH_PI / 180.0
+	fLat2 = fEndLat   * MATH_PI / 180.0
+	fLongDelta = (fEndLong - fStartLong) * MATH_PI / 180.0
+
+	' --- Great-circle initial bearing components (radians) ---
+	fY = Sin(fLongDelta) * Cos(fLat2)
+	fX = Cos(fLat1) * Sin(fLat2) - Sin(fLat1) * Cos(fLat2) * Cos(fLongDelta)
+
+	' --- Base angle using Atn(y/x) in degrees ---
+	fBearing = Atn(fY / fX) * 180.0 / MATH_PI
+
+
+	' --- Full quadrant correction (atan2 replacement) ---
+	If fX < 0 Then
+		fBearing = fBearing + 180.0
+	ElseIf fX >= 0 And fY < 0 Then
+		fBearing = fBearing + 360.0
+	End If
 
 '	Print "Direction (1): " & fBearing
-	If (fEndLong < fStartLong) And (fEndLat > fStartLat) Then
+'	If (fEndLong < fStartLong) And (fEndLat > fStartLat) Then
 '		Print "tEnd is northwest of tStart"
-		fBearing = fBearing + 180	'degrees
-	ElseIf (fEndLong < fStartLong) And (fEndLat < fStartLat) Then
+'		fBearing = fBearing + 180	'degrees
+'	ElseIf (fEndLong < fStartLong) And (fEndLat < fStartLat) Then
 '		Print "tEnd is southwest of tStart"
-		fBearing = fBearing + 180	'degrees
-	End If
+'		fBearing = fBearing + 180	'degrees
+'	End If
 '	Print "Direction (2): " & fBearing
 
 	MATHGetBearing = MATHGetValidDirection(fBearing)
@@ -166,7 +189,7 @@ MATHGetBearing = 0
 '-------------------------
 ErrorOccured:
 	Call ERRCreate(Err(), Error$(), "MATHGetBearing")
-	Call ERRShow()
+	Call ERRPrint()
 
 End Function
 
@@ -181,24 +204,56 @@ Function MATHGetValidDirection(ByVal fDirection As Float) As Float
 
 OnError GoTo ErrorOccured
 
-MATHGetValidDirection = fDirection
+MATHGetValidDirection = MATHNormalizeDegree(fDirection)
 
-	'//fDirection should be less than or equal to 360 degress
-	Do Until fDirection <= 360
-		fDirection = fDirection - 360	'//degrees
-	Loop
-	'//fDirection should be more than or equal to 0 degress
-	Do Until fDirection >= 0
-		fDirection = fDirection + 360	'//degrees
-	Loop
-
-MATHGetValidDirection = fDirection
+'	'//fDirection should be less than or equal to 360 degress
+'	Do Until fDirection <= 360
+'		fDirection = fDirection - 360	'//degrees
+'	Loop
+'	'//fDirection should be more than or equal to 0 degress
+'	Do Until fDirection >= 0
+'		fDirection = fDirection + 360	'//degrees
+'	Loop
+'
+'MATHGetValidDirection = fDirection
 
 	Exit Function
 '-------------------------
 ErrorOccured:
 	Call ERRCreate(Err(), Error$(), "MATHGetValidDirection")
-	Call ERRShow()
+	Call ERRPrint()
+
+End Function
+
+'**********************************************************************************************''
+'Created by Peter Horsbøll Møller, Precisely
+'Parameters:
+'	fDirection : a direction in 360 degrees
+'Return value:
+'	a directions between 0 and 360 degrees
+'**********************************************************************************************''
+Function MATHNormalizeDegree(ByVal fDegree As Float) As Float
+
+OnError GoTo ErrorOccured
+
+MATHNormalizeDegree = fDegree
+
+	'//fDirection should be less than or equal to 360 degress
+	Do Until fDegree < 360
+		fDegree = fDegree - 360	'//degrees
+	Loop
+	'//fDirection should be more than or equal to 0 degress
+	Do Until fDegree >= 0
+		fDegree= fDegree + 360	'//degrees
+	Loop
+
+	MATHNormalizeDegree = fDegree
+
+	Exit Function
+'-------------------------
+ErrorOccured:
+	Call ERRCreate(Err(), Error$(), "MATHNormalizeDegree")
+	Call ERRPrint()
 
 End Function
 
